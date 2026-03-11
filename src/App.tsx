@@ -1,35 +1,65 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// ─────────────────────────────────────────────
+// App.tsx
+// Root component. Owns the 3-column layout,
+// toolbar, and all global CSS variables.
+// ─────────────────────────────────────────────
 
-function App() {
-  const [count, setCount] = useState(0)
+import { ReactFlowProvider } from "@xyflow/react";
+import FlowCanvas from "./components/canvas/FlowCanvas";
+import NodeSidebar from "./components/sidebar/NodeSidebar";
+import JSONPreview from "./components/preview/JSONPreview";
+import { useFlowStore } from "./store/flowstore";
+import { useSchemaPreview } from "./hooks/useSchemaPreview";
+import "./App.css";
+
+function Toolbar() {
+  const addNode = useFlowStore((s) => s.addNode);
+  const selectedNodeId = useFlowStore((s) => s.selectedNodeId);
+  const deleteNode = useFlowStore((s) => s.deleteNode);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <header className="toolbar">
+      <div className="toolbar__brand">
+        <span className="toolbar__logo">⬡</span>
+        <span className="toolbar__name">FlowBuilder</span>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+      <div className="toolbar__actions">
+        <button className="btn btn--accent btn--sm" onClick={() => addNode()}>
+          + Add Node
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+        {selectedNodeId && (
+          <button
+            className="btn btn--danger btn--sm"
+            onClick={() => deleteNode(selectedNodeId)}
+          >
+            Delete Node
+          </button>
+        )}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </header>
+  );
 }
 
-export default App
+function AppInner() {
+  // Kick off the schema preview + validation write-back
+  useSchemaPreview();
+
+  return (
+    <div className="app">
+      <Toolbar />
+      <div className="app__body">
+        <FlowCanvas />
+        <NodeSidebar />
+        <JSONPreview />
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ReactFlowProvider>
+      <AppInner />
+    </ReactFlowProvider>
+  );
+}
